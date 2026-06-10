@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Maze Multiplayer - Phaser 3 + Socket.IO</title>
+  <style>
+    body {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    h1 { margin: 16px 0 4px; font-size: 22px; }
+    #info { margin: 8px 0; font-size: 14px; opacity: 0.85; }
+    #status {
+      margin: 6px 0 12px;
+      padding: 8px 14px;
+      background: #1e293b;
+      border-radius: 8px;
+      font-size: 14px;
+      min-height: 18px;
+    }
+    #game { border: 2px solid #334155; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.45); }
+    #lobby {
+      background: #1e293b;
+      padding: 24px;
+      border-radius: 12px;
+      margin-top: 80px;
+      text-align: center;
+      width: 320px;
+    }
+    #lobby input {
+      width: 100%;
+      padding: 10px;
+      margin: 12px 0;
+      border-radius: 6px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      box-sizing: border-box;
+      font-size: 14px;
+    }
+    #lobby button, #restartBtn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #3b82f6;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    #lobby button:hover, #restartBtn:hover { background: #2563eb; }
+    #lobby button.secondary { background: #475569; margin-top: 8px; }
+    #lobby button.secondary:hover { background: #64748b; }
+    #restartBtn { width: auto; padding: 8px 18px; margin-top: 10px; display: none; }
+    #roomList {
+      margin-top: 12px;
+      display: none;
+      max-height: 240px;
+      overflow-y: auto;
+      text-align: left;
+    }
+    #roomList .room {
+      background: #0f172a;
+      padding: 10px;
+      margin-bottom: 6px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      cursor: pointer;
+    }
+    #roomList .room:hover { background: #1e293b; border-color: #3b82f6; }
+    #roomList .room .meta { font-size: 11px; opacity: 0.7; margin-top: 4px; }
+    #roomList .empty { color: #94a3b8; padding: 14px; text-align: center; font-size: 13px; }
+    #spectatorBadge {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0;
+      padding: 4px 6px 4px 12px;
+      background: #dc2626;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+    }
+    #spectatorBadge.shown { display: inline-flex; }
+    #visionToggle {
+      border: none;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+    }
+    #visionToggle:hover { background: #1e293b; }
+    #hud {
+      display: flex;
+      gap: 18px;
+      margin: 0 0 10px;
+      font-size: 14px;
+      padding: 6px 14px;
+      background: #1e293b;
+      border-radius: 8px;
+      min-height: 18px;
+    }
+    #hud .pill { display: inline-flex; align-items: center; gap: 6px; }
+    #hud .you { color: #fcd34d; font-weight: bold; }
+    #hud .opp { color: #cbd5e1; }
+    #hud .unlocked { color: #22c55e; font-weight: bold; }
+    .legend { display: flex; gap: 20px; font-size: 13px; margin-top: 4px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; }
+  </style>
+</head>
+<body>
+  <h1>🌀 Maze Multiplayer</h1>
+  <div id="info">Arrow Keys / WASD untuk bergerak — kumpulkan semua 🗝️ lalu menuju 🏁 untuk menang!</div>
+
+  <div id="lobby">
+    <div style="font-size:16px;font-weight:bold;">Masuk ke Game</div>
+    <input id="nameInput" placeholder="Masukkan nama..." maxlength="14" />
+    <button id="joinBtn">🎮 Main</button>
+    <button id="spectateBtn" class="secondary">👀 Tonton</button>
+    <div id="roomList"></div>
+  </div>
+
+  <div id="spectatorBadge">
+    🔴 MODE PENONTON
+    <button id="visionToggle" type="button" title="Ganti tampilan">🌫️ Vision</button>
+  </div>
+  <div id="status"></div>
+  <div id="hud"></div>
+  <div id="game"></div>
+  <div class="legend">
+    <span><span class="swatch" style="background:#3b82f6"></span>Pemain 1</span>
+    <span><span class="swatch" style="background:#ef4444"></span>Pemain 2</span>
+    <span><span class="swatch" style="background:#22c55e"></span>Tujuan</span>
+  </div>
+  <button id="restartBtn">🔄 Main Lagi</button>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+  <script src="/js/game.js"></script>
+</body>
+</html>
